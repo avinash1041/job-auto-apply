@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>JobPilot — AI Job Auto Apply</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="/static/css/style.css"/>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+  <div class="logo">
+    <span class="logo-icon">⚡</span>
+    <span class="logo-text">JobPilot</span>
+  </div>
+  <nav class="nav">
+    <a href="/" class="nav-item active" data-page="dashboard">
+      <span class="nav-icon">◈</span> Dashboard
+    </a>
+    <a href="/jobs.html" class="nav-item" data-page="jobs">
+      <span class="nav-icon">◉</span> Job Feed
+    </a>
+    <a href="/applications.html" class="nav-item" data-page="applications">
+      <span class="nav-icon">◎</span> Applications
+    </a>
+    <a href="/resume.html" class="nav-item" data-page="resume">
+      <span class="nav-icon">◐</span> Resume
+    </a>
+    <a href="/settings.html" class="nav-item" data-page="settings">
+      <span class="nav-icon">◌</span> Settings
+    </a>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="user-chip" id="userChip">
+      <div class="user-avatar" id="userAvatar">?</div>
+      <div class="user-info">
+        <div class="user-name" id="sidebarName">Guest</div>
+        <div class="user-email" id="sidebarEmail">Not logged in</div>
+      </div>
+    </div>
+    <button class="btn-logout" id="logoutBtn">Sign out</button>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+
+  <!-- AUTH OVERLAY -->
+  <div class="auth-overlay" id="authOverlay">
+    <div class="auth-card">
+      <div class="auth-logo">⚡ JobPilot</div>
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tabLogin" onclick="switchTab('login')">Sign In</button>
+        <button class="auth-tab" id="tabRegister" onclick="switchTab('register')">Register</button>
+      </div>
+
+      <!-- Login Form -->
+      <form id="loginForm" class="auth-form">
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="loginEmail" placeholder="you@example.com" required/>
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="loginPassword" placeholder="••••••••" required/>
+        </div>
+        <div class="auth-error" id="loginError"></div>
+        <button type="submit" class="btn-primary w-full">Sign In →</button>
+      </form>
+
+      <!-- Register Form -->
+      <form id="registerForm" class="auth-form hidden">
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" id="regName" placeholder="John Doe" required/>
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="regEmail" placeholder="you@example.com" required/>
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="regPassword" placeholder="Min 8 chars" required/>
+        </div>
+        <div class="auth-error" id="registerError"></div>
+        <button type="submit" class="btn-primary w-full">Create Account →</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- DASHBOARD CONTENT -->
+  <div class="content" id="appContent" style="display:none">
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Dashboard</h1>
+        <p class="page-sub">Your AI-powered job application overview</p>
+      </div>
+      <div class="header-actions">
+        <div class="limit-badge" id="limitBadge">
+          <span class="limit-used" id="limitUsed">0</span>
+          <span class="limit-sep">/</span>
+          <span class="limit-total">50</span>
+          <span class="limit-label">today</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- STAT CARDS -->
+    <div class="stats-grid">
+      <div class="stat-card" id="statTotal">
+        <div class="stat-icon s-blue">◈</div>
+        <div class="stat-body">
+          <div class="stat-value" id="totalApps">—</div>
+          <div class="stat-label">Total Applications</div>
+        </div>
+      </div>
+      <div class="stat-card" id="statApplied">
+        <div class="stat-icon s-green">◉</div>
+        <div class="stat-body">
+          <div class="stat-value" id="appliedApps">—</div>
+          <div class="stat-label">Applied</div>
+        </div>
+      </div>
+      <div class="stat-card" id="statPending">
+        <div class="stat-icon s-amber">◎</div>
+        <div class="stat-body">
+          <div class="stat-value" id="pendingApps">—</div>
+          <div class="stat-label">Pending</div>
+        </div>
+      </div>
+      <div class="stat-card" id="statFailed">
+        <div class="stat-icon s-red">◐</div>
+        <div class="stat-body">
+          <div class="stat-value" id="failedApps">—</div>
+          <div class="stat-label">Failed</div>
+        </div>
+      </div>
+      <div class="stat-card" id="statMatch">
+        <div class="stat-icon s-purple">◌</div>
+        <div class="stat-body">
+          <div class="stat-value" id="avgMatch">—</div>
+          <div class="stat-label">Avg Match Score</div>
+        </div>
+      </div>
+      <div class="stat-card" id="statResumes">
+        <div class="stat-icon s-teal">◑</div>
+        <div class="stat-body">
+          <div class="stat-value" id="resumeCount">—</div>
+          <div class="stat-label">Resumes Uploaded</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CHARTS ROW -->
+    <div class="charts-row">
+      <div class="chart-card">
+        <div class="chart-title">Application Status</div>
+        <div class="donut-wrap">
+          <svg id="donutChart" viewBox="0 0 160 160" width="160" height="160"></svg>
+          <div class="donut-legend" id="donutLegend"></div>
+        </div>
+      </div>
+      <div class="chart-card flex-1">
+        <div class="chart-title">Platform Breakdown</div>
+        <div class="bar-chart" id="platformChart"></div>
+      </div>
+    </div>
+
+    <!-- RECENT APPLICATIONS TABLE -->
+    <div class="table-card">
+      <div class="table-header">
+        <div class="chart-title">Recent Applications</div>
+        <a href="/applications.html" class="link-sm">View all →</a>
+      </div>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Job Title</th>
+            <th>Company</th>
+            <th>Platform</th>
+            <th>Match</th>
+            <th>Status</th>
+            <th>Date</th>
+          </tr>
+        </thead>
+        <tbody id="recentTable">
+          <tr><td colspan="6" class="empty-row">Loading...</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- QUICK SEARCH -->
+    <div class="quick-search-card">
+      <div class="chart-title">Quick Job Search</div>
+      <div class="search-row">
+        <input type="text" id="qRole" placeholder="Role (e.g. Python Developer)" class="search-input"/>
+        <input type="text" id="qLocation" placeholder="Location (e.g. Bangalore)" class="search-input"/>
+        <select id="qWorkType" class="search-select">
+          <option value="any">Any</option>
+          <option value="remote">Remote</option>
+          <option value="hybrid">Hybrid</option>
+          <option value="onsite">Onsite</option>
+        </select>
+        <button class="btn-primary" id="searchBtn" onclick="quickSearch()">Search Jobs</button>
+      </div>
+      <div id="searchResults" class="search-results"></div>
+    </div>
+
+  </div><!-- /appContent -->
+</main>
+
+<script src="/static/js/app.js"></script>
+<script>
+document.getElementById('loginForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  await doLogin(document.getElementById('loginEmail').value, document.getElementById('loginPassword').value);
+});
+document.getElementById('registerForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  await doRegister(
+    document.getElementById('regName').value,
+    document.getElementById('regEmail').value,
+    document.getElementById('regPassword').value
+  );
+});
+document.getElementById('logoutBtn').addEventListener('click', doLogout);
+window.addEventListener('load', () => { initApp(); loadDashboard(); });
+</script>
+</body>
+</html>

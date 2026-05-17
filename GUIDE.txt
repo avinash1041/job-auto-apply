@@ -1,0 +1,246 @@
+════════════════════════════════════════════════════════════════════
+  JOB AUTO APPLY PLATFORM — LOCAL SETUP & RUN GUIDE
+  AI-Powered Multi-Agent Job Application Automation
+════════════════════════════════════════════════════════════════════
+
+WHAT THIS PLATFORM DOES
+────────────────────────
+  • Upload your resume (PDF/DOCX) → AI parses it with Groq LLM
+  • Search jobs across Naukri, Indeed, RemoteOK simultaneously
+  • AI scores each job against your resume (match %)
+  • One-click auto-apply using Playwright browser automation
+  • Enforces 50 applications/day limit with duplicate prevention
+  • Dashboard shows stats, charts, and application history
+  • ChromaDB vector store for semantic job/resume matching
+
+
+PRE-REQUISITES
+──────────────
+  1. Python 3.11 or 3.12  →  https://python.org/downloads
+  2. Git                   →  https://git-scm.com
+  3. Groq API key (FREE)  →  https://console.groq.com
+     (Platform works without it using smart keyword fallback)
+
+
+QUICK START — 4 STEPS
+──────────────────────
+
+  STEP 1: Extract & enter the project
+  ─────────────────────────────────────
+  Unzip the file, then:
+
+    cd job-auto-apply
+
+
+  STEP 2: Create virtual environment & install dependencies
+  ──────────────────────────────────────────────────────────
+  Windows:
+    python -m venv venv
+    venv\Scripts\activate
+    pip install -r requirements.txt
+    playwright install chromium
+
+  macOS / Linux:
+    python3 -m venv venv
+    source venv/bin/activate
+    pip install -r requirements.txt
+    playwright install chromium
+
+  ⏱  First install takes 3-5 minutes (downloads ML models ~90MB)
+
+
+  STEP 3: Set up environment variables
+  ──────────────────────────────────────
+  Windows:
+    copy .env.example .env
+    notepad .env
+
+  macOS / Linux:
+    cp .env.example .env
+    nano .env   (or open with any text editor)
+
+  Edit .env and set:
+    GROQ_API_KEY=gsk_your_key_here    ← from console.groq.com (free)
+
+  Everything else works with defaults — no other keys needed.
+
+
+  STEP 4: Run the app
+  ────────────────────
+    uvicorn main:app --reload --host 0.0.0.0 --port 8000
+
+  Open browser:  http://localhost:8000
+
+
+FIRST TIME USE
+──────────────
+  1. Open http://localhost:8000
+  2. Click "Register" → create your account
+  3. Go to "Resume" page → upload your PDF/DOCX resume
+  4. Wait ~10 seconds for AI parsing to complete
+  5. Go to "Settings" → set your preferred roles & locations
+  6. Go to "Job Feed" → search for jobs (e.g. "Python Developer")
+  7. Click "⚡ Apply" on any job card
+  8. Watch Dashboard → stats update in real time
+
+
+PAGES & FEATURES
+────────────────
+  /               Dashboard    — Stats, charts, recent applications
+  /jobs.html      Job Feed     — Search, browse, apply to jobs
+  /applications.html           — Track all applications with filters
+  /resume.html    Resume       — Upload and view parsed data
+  /settings.html  Settings     — Preferences & platform credentials
+  /api/docs       API Docs     — Interactive Swagger UI (FastAPI)
+
+
+API ENDPOINTS (key ones)
+────────────────────────
+  POST /api/v1/auth/register         Register new user
+  POST /api/v1/auth/login            Login (returns JWT token)
+  GET  /api/v1/auth/me               Current user info
+
+  POST /api/v1/resumes/upload        Upload PDF/DOCX resume
+  GET  /api/v1/resumes/              List all resumes
+
+  GET  /api/v1/jobs/search           Search jobs (all platforms)
+  GET  /api/v1/jobs/                 List saved jobs
+
+  POST /api/v1/applications/apply/{job_id}   Trigger auto-apply
+  GET  /api/v1/applications/                 List applications
+
+  GET  /api/v1/dashboard/stats               Dashboard metrics
+  GET  /api/v1/dashboard/recent-applications Recent 5 applications
+
+  POST /api/v1/preferences/          Save preferences
+  GET  /api/v1/preferences/          Get preferences
+
+
+OPTIONAL: CELERY WORKER (background task queue)
+────────────────────────────────────────────────
+  Requires Redis running locally:
+
+  Install Redis:
+    macOS:   brew install redis && redis-server
+    Ubuntu:  sudo apt install redis && redis-server
+    Windows: Use WSL or https://github.com/tporadowski/redis
+
+  In a NEW terminal (with venv activated):
+    celery -A workers.celery_app worker --loglevel=info
+
+  In another terminal:
+    celery -A workers.celery_app beat --loglevel=info
+
+  (Without Celery, background tasks still run via FastAPI
+   BackgroundTasks — just without the scheduler/retry features)
+
+
+HOW THE AI PIPELINE WORKS
+──────────────────────────
+  When you click "Apply":
+
+  1. FastAPI creates an Application record (status=pending)
+  2. LangGraph graph starts in background:
+     ├─ search_jobs_node  → scrapes Naukri + Indeed + RemoteOK
+     ├─ matching_node     → Groq LLM scores resume vs job
+     ├─ route check       → score ≥ 60%? daily limit < 50?
+     ├─ auto_apply_node   → Playwright fills & submits form
+     ├─ memory_node       → updates DB, upserts ChromaDB
+     └─ notification_node → logs result (extend with email/Slack)
+  3. Dashboard refreshes to show new status
+
+
+SCRAPER STATUS
+──────────────
+  Platform    Method              Status
+  ─────────── ─────────────────── ──────────────────────────────
+  Naukri      Public JSON API     ✅ Real data (may need proxy)
+  Indeed      RSS feed            ✅ Real data
+  RemoteOK    Public JSON API     ✅ Real data (most reliable)
+  Others      Mock fallback       ⚠️  Returns demo data
+
+  Note: Naukri/Indeed may block requests without cookies.
+  If scraper returns mock data, it means the site blocked the
+  request. This is normal — add session cookies or proxies
+  in scrapers/naukri.py for production use.
+
+
+TROUBLESHOOTING
+───────────────
+  ❌ "ModuleNotFoundError"
+     → Make sure venv is activated and you ran pip install -r requirements.txt
+
+  ❌ "No module named 'aiosqlite'"
+     → pip install aiosqlite
+
+  ❌ Frontend shows "Network error. Is the server running?"
+     → Make sure uvicorn is running on port 8000
+     → Check terminal for Python errors
+
+  ❌ Resume parsing returns generic data
+     → Set GROQ_API_KEY in .env (free at console.groq.com)
+     → Without key, uses keyword-based fallback parser
+
+  ❌ Playwright browser not found
+     → Run: playwright install chromium
+
+  ❌ "Port 8000 already in use"
+     → Use: uvicorn main:app --reload --port 8001
+     → Then open: http://localhost:8001
+
+  ❌ ChromaDB error on startup
+     → Delete ./chroma_db folder and restart
+
+
+FILE STRUCTURE
+──────────────
+  job-auto-apply/
+  ├── main.py              ← App entrypoint (run this)
+  ├── core/                ← Config, DB, security
+  ├── api/                 ← FastAPI route handlers
+  ├── agents/              ← LangGraph AI agents
+  ├── scrapers/            ← Job platform scrapers
+  ├── rag/                 ← ChromaDB vector store
+  ├── models/              ← SQLAlchemy ORM models
+  ├── workers/             ← Celery tasks (optional)
+  ├── frontend/            ← HTML/CSS/JS dashboard
+  ├── uploads/             ← Resume files (auto-created)
+  ├── chroma_db/           ← Vector embeddings (auto-created)
+  ├── job_apply.db         ← SQLite database (auto-created)
+  ├── .env.example         ← Copy to .env and configure
+  ├── requirements.txt     ← Python dependencies
+  ├── GUIDE.txt            ← This file
+  └── README.md            ← GitHub readme
+
+
+UPGRADING TO PRODUCTION
+────────────────────────
+  When ready to deploy:
+  1. Switch DATABASE_URL to PostgreSQL
+  2. Set DEBUG=false and strong SECRET_KEY
+  3. Switch ChromaDB to Pinecone for scale
+  4. Add Nginx reverse proxy
+  5. Use Docker Compose (docker-compose.yml can be added)
+  6. Add real email/Slack notifications in agents/notification.py
+
+
+ADDING MORE SCRAPERS
+────────────────────
+  1. Create scrapers/linkedin.py (copy scrapers/indeed.py structure)
+  2. Implement _search() method
+  3. Add LinkedInScraper to SCRAPERS list in:
+     - api/jobs.py
+     - agents/job_search.py
+
+
+SUPPORT & NEXT STEPS
+────────────────────
+  GitHub Issues  → create an issue for bugs
+  Extend agents  → add cover letter generation in agents/
+  Add email      → configure SMTP in agents/notification.py
+  Add Slack      → add webhook URL in .env + notification.py
+
+════════════════════════════════════════════════════════════════════
+  Happy job hunting! Let the AI apply while you prepare for
+  interviews. 🚀
+════════════════════════════════════════════════════════════════════

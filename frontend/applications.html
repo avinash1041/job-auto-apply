@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>JobPilot — Applications</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="/static/css/style.css"/>
+</head>
+<body>
+<aside class="sidebar">
+  <div class="logo"><span class="logo-icon">⚡</span><span class="logo-text">JobPilot</span></div>
+  <nav class="nav">
+    <a href="/" class="nav-item">                   <span class="nav-icon">◈</span> Dashboard</a>
+    <a href="/jobs.html" class="nav-item">           <span class="nav-icon">◉</span> Job Feed</a>
+    <a href="/applications.html" class="nav-item active"><span class="nav-icon">◎</span> Applications</a>
+    <a href="/resume.html" class="nav-item">         <span class="nav-icon">◐</span> Resume</a>
+    <a href="/settings.html" class="nav-item">       <span class="nav-icon">◌</span> Settings</a>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="user-chip"><div class="user-avatar" id="userAvatar">?</div>
+      <div class="user-info"><div class="user-name" id="sidebarName">Guest</div><div class="user-email" id="sidebarEmail"></div></div>
+    </div>
+    <button class="btn-logout" id="logoutBtn">Sign out</button>
+  </div>
+</aside>
+
+<main class="main">
+  <div class="content" id="appContent">
+    <div class="page-header">
+      <div><h1 class="page-title">Applications</h1><p class="page-sub">Track all your job applications</p></div>
+      <div class="filter-row">
+        <button class="filter-btn active" onclick="filterApps('all', this)">All</button>
+        <button class="filter-btn" onclick="filterApps('applied', this)">Applied</button>
+        <button class="filter-btn" onclick="filterApps('pending', this)">Pending</button>
+        <button class="filter-btn" onclick="filterApps('failed', this)">Failed</button>
+        <button class="filter-btn" onclick="filterApps('skipped', this)">Skipped</button>
+      </div>
+    </div>
+
+    <div class="table-card">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Job Title</th>
+            <th>Company</th>
+            <th>Platform</th>
+            <th>Location</th>
+            <th>Match %</th>
+            <th>Status</th>
+            <th>Applied</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="appsTable">
+          <tr><td colspan="8" class="empty-row">Loading applications...</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pagination-row" id="pagination"></div>
+  </div>
+</main>
+
+<script src="/static/js/app.js"></script>
+<script src="/static/js/applications.js"></script>
+<script>
+window.addEventListener('load', () => { initApp(); loadApplications(); });
+document.getElementById('logoutBtn').addEventListener('click', doLogout);
+</script>
+</body>
+</html>

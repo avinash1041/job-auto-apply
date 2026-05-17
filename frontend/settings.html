@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>JobPilot — Settings</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="/static/css/style.css"/>
+</head>
+<body>
+<aside class="sidebar">
+  <div class="logo"><span class="logo-icon">⚡</span><span class="logo-text">JobPilot</span></div>
+  <nav class="nav">
+    <a href="/" class="nav-item">                <span class="nav-icon">◈</span> Dashboard</a>
+    <a href="/jobs.html" class="nav-item">        <span class="nav-icon">◉</span> Job Feed</a>
+    <a href="/applications.html" class="nav-item"><span class="nav-icon">◎</span> Applications</a>
+    <a href="/resume.html" class="nav-item">      <span class="nav-icon">◐</span> Resume</a>
+    <a href="/settings.html" class="nav-item active"><span class="nav-icon">◌</span> Settings</a>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="user-chip"><div class="user-avatar" id="userAvatar">?</div>
+      <div class="user-info"><div class="user-name" id="sidebarName">Guest</div><div class="user-email" id="sidebarEmail"></div></div>
+    </div>
+    <button class="btn-logout" id="logoutBtn">Sign out</button>
+  </div>
+</aside>
+
+<main class="main">
+  <div class="content" id="appContent">
+    <div class="page-header">
+      <div><h1 class="page-title">Settings</h1><p class="page-sub">Preferences and platform credentials</p></div>
+    </div>
+
+    <div class="settings-grid">
+      <!-- Job Preferences -->
+      <div class="settings-card">
+        <div class="settings-section-title">Job Preferences</div>
+        <form id="prefsForm">
+          <div class="form-group">
+            <label>Preferred Roles (comma separated)</label>
+            <input type="text" id="prefRoles" placeholder="Python Developer, Backend Engineer" class="form-input"/>
+          </div>
+          <div class="form-group">
+            <label>Preferred Locations</label>
+            <input type="text" id="prefLocations" placeholder="Remote, Bangalore, Mumbai" class="form-input"/>
+          </div>
+          <div class="form-group">
+            <label>Work Type</label>
+            <select id="prefWorkType" class="form-input">
+              <option value="any">Any</option>
+              <option value="remote">Remote</option>
+              <option value="hybrid">Hybrid</option>
+              <option value="onsite">Onsite</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Min Salary (USD)</label>
+              <input type="number" id="prefSalMin" placeholder="50000" class="form-input"/>
+            </div>
+            <div class="form-group">
+              <label>Max Salary (USD)</label>
+              <input type="number" id="prefSalMax" placeholder="150000" class="form-input"/>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Daily Apply Limit (max 50)</label>
+            <input type="number" id="prefLimit" value="50" min="1" max="50" class="form-input"/>
+          </div>
+        </form>
+      </div>
+
+      <!-- Platform Credentials -->
+      <div class="settings-card">
+        <div class="settings-section-title">Platform Credentials</div>
+        <div class="cred-note">⚠️ Stored locally in SQLite. Use app-specific passwords where possible.</div>
+        <div class="form-group">
+          <label>Naukri Email</label>
+          <input type="email" id="naukriEmail" placeholder="you@example.com" class="form-input"/>
+        </div>
+        <div class="form-group">
+          <label>Naukri Password</label>
+          <input type="password" id="naukriPass" placeholder="••••••••" class="form-input"/>
+        </div>
+        <div class="form-group">
+          <label>LinkedIn Email</label>
+          <input type="email" id="linkedinEmail" placeholder="you@example.com" class="form-input"/>
+        </div>
+        <div class="form-group">
+          <label>LinkedIn Password</label>
+          <input type="password" id="linkedinPass" placeholder="••••••••" class="form-input"/>
+        </div>
+      </div>
+    </div>
+
+    <div class="settings-actions">
+      <button class="btn-primary" id="saveSettingsBtn" onclick="saveSettings()">Save Settings</button>
+      <div class="save-msg hidden" id="saveMsg">✅ Settings saved!</div>
+    </div>
+  </div>
+</main>
+
+<script src="/static/js/app.js"></script>
+<script src="/static/js/settings.js"></script>
+<script>
+window.addEventListener('load', () => { initApp(); loadSettings(); });
+document.getElementById('logoutBtn').addEventListener('click', doLogout);
+</script>
+</body>
+</html>

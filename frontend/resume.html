@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>JobPilot — Resume</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="/static/css/style.css"/>
+</head>
+<body>
+<aside class="sidebar">
+  <div class="logo"><span class="logo-icon">⚡</span><span class="logo-text">JobPilot</span></div>
+  <nav class="nav">
+    <a href="/" class="nav-item">                <span class="nav-icon">◈</span> Dashboard</a>
+    <a href="/jobs.html" class="nav-item">        <span class="nav-icon">◉</span> Job Feed</a>
+    <a href="/applications.html" class="nav-item"><span class="nav-icon">◎</span> Applications</a>
+    <a href="/resume.html" class="nav-item active"><span class="nav-icon">◐</span> Resume</a>
+    <a href="/settings.html" class="nav-item">    <span class="nav-icon">◌</span> Settings</a>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="user-chip"><div class="user-avatar" id="userAvatar">?</div>
+      <div class="user-info"><div class="user-name" id="sidebarName">Guest</div><div class="user-email" id="sidebarEmail"></div></div>
+    </div>
+    <button class="btn-logout" id="logoutBtn">Sign out</button>
+  </div>
+</aside>
+
+<main class="main">
+  <div class="content" id="appContent">
+    <div class="page-header">
+      <div><h1 class="page-title">Resume</h1><p class="page-sub">Upload and manage your resumes</p></div>
+    </div>
+
+    <!-- Upload Zone -->
+    <div class="upload-zone" id="uploadZone">
+      <input type="file" id="resumeFile" accept=".pdf,.docx" style="display:none"/>
+      <div class="upload-icon">◐</div>
+      <div class="upload-title">Drop your resume here</div>
+      <div class="upload-sub">PDF or DOCX · Max 10MB</div>
+      <button class="btn-primary" onclick="document.getElementById('resumeFile').click()">Browse File</button>
+    </div>
+
+    <!-- Upload Progress -->
+    <div class="upload-progress hidden" id="uploadProgress">
+      <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="progress-label" id="progressLabel">Uploading...</div>
+    </div>
+
+    <!-- Parsed Data Card -->
+    <div class="parsed-card hidden" id="parsedCard">
+      <div class="chart-title">Parsed Resume Data</div>
+      <div class="parsed-grid" id="parsedGrid"></div>
+    </div>
+
+    <!-- Resume History -->
+    <div class="table-card" id="resumeHistoryCard">
+      <div class="table-header">
+        <div class="chart-title">Upload History</div>
+      </div>
+      <table class="data-table">
+        <thead>
+          <tr><th>File Name</th><th>ATS Score</th><th>Uploaded</th><th>Actions</th></tr>
+        </thead>
+        <tbody id="resumeTable">
+          <tr><td colspan="4" class="empty-row">No resumes uploaded yet</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</main>
+
+<script src="/static/js/app.js"></script>
+<script src="/static/js/resume.js"></script>
+<script>
+window.addEventListener('load', () => { initApp(); loadResumes(); });
+document.getElementById('logoutBtn').addEventListener('click', doLogout);
+document.getElementById('resumeFile').addEventListener('change', handleResumeUpload);
+const uz = document.getElementById('uploadZone');
+uz.addEventListener('dragover', e => { e.preventDefault(); uz.classList.add('drag-over'); });
+uz.addEventListener('dragleave', () => uz.classList.remove('drag-over'));
+uz.addEventListener('drop', e => { e.preventDefault(); uz.classList.remove('drag-over'); const f = e.dataTransfer.files[0]; if(f) { document.getElementById('resumeFile').files; uploadResume(f); }});
+</script>
+</body>
+</html>

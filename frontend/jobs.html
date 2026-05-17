@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>JobPilot — Job Feed</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="/static/css/style.css"/>
+</head>
+<body>
+<aside class="sidebar">
+  <div class="logo"><span class="logo-icon">⚡</span><span class="logo-text">JobPilot</span></div>
+  <nav class="nav">
+    <a href="/" class="nav-item">             <span class="nav-icon">◈</span> Dashboard</a>
+    <a href="/jobs.html" class="nav-item active"><span class="nav-icon">◉</span> Job Feed</a>
+    <a href="/applications.html" class="nav-item"><span class="nav-icon">◎</span> Applications</a>
+    <a href="/resume.html" class="nav-item">  <span class="nav-icon">◐</span> Resume</a>
+    <a href="/settings.html" class="nav-item"><span class="nav-icon">◌</span> Settings</a>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="user-chip"><div class="user-avatar" id="userAvatar">?</div>
+      <div class="user-info"><div class="user-name" id="sidebarName">Guest</div><div class="user-email" id="sidebarEmail"></div></div>
+    </div>
+    <button class="btn-logout" id="logoutBtn">Sign out</button>
+  </div>
+</aside>
+
+<main class="main">
+  <div class="auth-overlay hidden" id="authOverlay"></div>
+  <div class="content" id="appContent">
+    <div class="page-header">
+      <div><h1 class="page-title">Job Feed</h1><p class="page-sub">Search and auto-apply to jobs across all platforms</p></div>
+    </div>
+
+    <!-- Search Bar -->
+    <div class="search-bar-card">
+      <div class="search-row">
+        <input type="text" id="roleInput" placeholder="Job title / Role" class="search-input" value="Python Developer"/>
+        <input type="text" id="locationInput" placeholder="Location" class="search-input" value="Remote"/>
+        <select id="workTypeInput" class="search-select">
+          <option value="any">Any type</option>
+          <option value="remote">Remote</option>
+          <option value="hybrid">Hybrid</option>
+          <option value="onsite">Onsite</option>
+        </select>
+        <input type="number" id="expInput" placeholder="Exp (yrs)" class="search-input narrow" min="0" max="30"/>
+        <button class="btn-primary" id="searchJobsBtn">🔍 Search</button>
+      </div>
+    </div>
+
+    <!-- Loading -->
+    <div id="searchLoader" class="loader-wrap hidden">
+      <div class="loader-spinner"></div>
+      <span>Searching across platforms...</span>
+    </div>
+
+    <!-- Results -->
+    <div class="jobs-meta" id="jobsMeta"></div>
+    <div class="jobs-grid" id="jobsGrid">
+      <div class="empty-state">
+        <div class="empty-icon">◉</div>
+        <div class="empty-text">Enter a role and click Search to find jobs</div>
+      </div>
+    </div>
+
+    <!-- Load more -->
+    <div class="load-more-row" id="loadMoreRow" style="display:none">
+      <button class="btn-secondary" id="loadMoreBtn">Load More Jobs</button>
+    </div>
+  </div>
+</main>
+
+<!-- Job Detail Modal -->
+<div class="modal-overlay hidden" id="jobModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div id="modalContent"></div>
+  </div>
+</div>
+
+<script src="/static/js/app.js"></script>
+<script src="/static/js/jobs.js"></script>
+<script>
+window.addEventListener('load', () => { initApp(); });
+document.getElementById('searchJobsBtn').addEventListener('click', searchJobs);
+document.getElementById('logoutBtn').addEventListener('click', doLogout);
+</script>
+</body>
+</html>
