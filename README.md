@@ -17,7 +17,7 @@
 ![Dashboard](frontend/static/media/dashboard.png)
 
 ### Job Feed
-![Job Feed](frontend/static/media/jobs feed.png)
+![Job Feed](frontend/static/media/job feed.png)
 
 ### Applications Tracker
 ![Applications](frontend/static/media/applications.png)
